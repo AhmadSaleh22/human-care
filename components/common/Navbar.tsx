@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FiHome, FiLogIn, FiUsers, FiGift, FiLayout, FiHeart, FiClipboard, FiDroplet, FiPackage, FiActivity, FiMapPin, FiInfo } from "react-icons/fi";
+import { clearSession } from "@/lib/auth";
 
 const iconMap: Record<string, React.ReactNode> = {
   "/": <FiHome />,
@@ -39,17 +40,19 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    const role = localStorage.getItem("user_role");
-    setIsLoggedIn(!!token);
-    setUserRole(role);
-  }, []);
+    const syncAuthState = () => {
+      setIsLoggedIn(!!localStorage.getItem("access_token"));
+      setUserRole(localStorage.getItem("user_role"));
+    };
+    syncAuthState();
+    window.addEventListener("storage", syncAuthState);
+    return () => window.removeEventListener("storage", syncAuthState);
+  }, [pathname]);
 
   const handleLogout = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("user_role");
+    clearSession();
     setIsLoggedIn(false);
+    setUserRole(null);
     router.push("/login");
   };
 

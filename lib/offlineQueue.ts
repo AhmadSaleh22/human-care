@@ -1,3 +1,5 @@
+import { getAccessToken } from "./auth";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 const QUEUE_KEY = "offline_ops_v1";
@@ -57,9 +59,13 @@ export async function tryFlush() {
         continue;
       }
 
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const token = getAccessToken();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const res = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(op.payload),
       });
 
